@@ -10,7 +10,7 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Docker build will happen here'
+                sh 'docker build -t ecommerce-app:${BUILD_NUMBER} .'
             }
         }
 
