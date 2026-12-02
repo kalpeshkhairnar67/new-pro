@@ -1,7 +1,9 @@
+
 pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Code checkout from GitHub'
@@ -34,9 +36,21 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy to EC2') {
             steps {
-                echo 'Docker image pushed successfully. Deployment will be done next.'
+                sh '''
+                    docker pull kalpesh7k/ecommerce-app:${BUILD_NUMBER}
+
+                    docker stop ecommerce-web || true
+
+                    docker rm ecommerce-web || true
+
+                    docker run -d \
+                        --name ecommerce-web \
+                        -p 80:80 \
+                        --restart unless-stopped \
+                        kalpesh7k/ecommerce-app:${BUILD_NUMBER}
+                '''
             }
         }
     }
